@@ -35,7 +35,7 @@ As portas 8090–8093 já são as usadas no `application.yaml` do Gateway.
 
 - **MongoDB 7 como replica set de 1 nó** (`rs0`). Já existe no `docker-compose.yaml` do Gateway e é **pré-requisito das transações** (Mongo só faz transação multi-documento em replica set).
 - **RabbitMQ no CloudAMQP** (URL `amqps://...` em variável de ambiente). O compose do Gateway já tem um `rabbitmq` opcional (profile `rabbitLocal`) para desenvolver sem internet.
-- Java 25 e Spring Boot 4.0.6 no Login e no chamado-service; os demais serviços novos permanecem em Java 17. O Gateway fica em Spring Boot 3.5.13 / Spring Cloud 2025.0.0 (não migrar).
+- Todos os serviços executam Java 25. Login, atendimento-service e relatorio-service usam Spring Boot 4.0.6; chamado-service usa Spring Boot 4.0.8. O Gateway mantém Spring Boot 3.5.13 / Spring Cloud 2025.0.0; somente o runtime Java foi atualizado.
 
 ### 1.3 Diagrama
 

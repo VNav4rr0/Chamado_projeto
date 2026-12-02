@@ -37,7 +37,11 @@ class ChamadoService {
   public async getChamados(status?: StatusChamado): Promise<Chamado[]> {
     const query = status ? `?status=${status}` : '';
     const resultado = await api.get<any>(`/chamados${query}`);
-    // O backend pode retornar lista direta ou página Spring Data { content: [...] }
+    // O backend retorna { itens, total, pagina, tamanho }
+    if (resultado && Array.isArray(resultado.itens)) {
+      return resultado.itens;
+    }
+    // Compatibilidade com página Spring Data { content: [...] }
     if (resultado && Array.isArray(resultado.content)) {
       return resultado.content;
     }

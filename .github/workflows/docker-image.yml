@@ -1,4 +1,4 @@
-name: Build e Push - Login (Oracle GraalVM 21)
+name: Build e Push - Login (Oracle GraalVM 25)
 
 on:
   push:
@@ -24,10 +24,10 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Instalar Oracle GraalVM 21
+      - name: Instalar Oracle GraalVM 25
         uses: graalvm/setup-graalvm@v1
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
           cache: 'maven'

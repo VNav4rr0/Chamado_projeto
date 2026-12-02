@@ -1,4 +1,4 @@
-FROM container-registry.oracle.com/graalvm/jdk:21
+FROM container-registry.oracle.com/graalvm/jdk:25
 
 WORKDIR /app
 COPY target/app.jar app.jar
