@@ -1,0 +1,56 @@
+name: Build e Push - Atendimento (Java 25)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "atendimento-service/**"
+      - ".github/workflows/atendimento.yml"
+
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "atendimento-service/**"
+
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: atendimento-service
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Gerar tags e labels da imagem
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: v1ct0rh/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
+      - name: Build e Push da imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: ./atendimento-service
+          file: ./atendimento-service/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
