@@ -1,7 +1,6 @@
-FROM container-registry.oracle.com/graalvm/jdk:25
-
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY target/app.jar app.jar
 
-EXPOSE 8080
+EXPOSE 8090
 ENTRYPOINT ["java", "-jar", "app.jar"]
