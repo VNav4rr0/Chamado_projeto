@@ -1,32 +1,59 @@
 package com.vinijoao.gateway.config;
 
-import org.springframework.boot.context.properties.bind.Bindable;
-import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
 public class CorsConfig {
 
+    @Value("${FRONTEND_ORIGINS:http://localhost:8081}")
+    private String frontendOrigins;
+
     @Bean
-    public UrlBasedCorsConfigurationSource corsConfigurationSource(Environment environment) {
-        List<String> origens = Binder.get(environment)
-                .bind("cors.origens", Bindable.listOf(String.class))
-                .orElse(List.of());
+    public UrlBasedCorsConfigurationSource corsConfigurationSource() {
+
+        List<String> origens = Arrays
+                .stream(frontendOrigins.split(","))
+                .map(String::trim)
+                .filter(origem -> !origem.isEmpty())
+                .toList();
 
         CorsConfiguration cors = new CorsConfiguration();
-        origens.forEach(cors::addAllowedOriginPattern);
-        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+
+        // Permite somente as origens configuradas
+        cors.setAllowedOrigins(origens);
+
+        // Metodos HTTP permitidos
+        cors.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS",
+                "HEAD"
+        ));
+
+        // Cabecalhos permitidos
         cors.setAllowedHeaders(List.of("*"));
+
+        // Permite o envio do cookie JWT
         cors.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        // Cache da requisicao preflight por uma hora
+        cors.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource fonte =
+                new UrlBasedCorsConfigurationSource();
+
         fonte.registerCorsConfiguration("/**", cors);
+
         return fonte;
     }
 }

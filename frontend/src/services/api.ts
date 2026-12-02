@@ -3,7 +3,7 @@ export interface ApiConfig {
 }
 
 export const DEFAULT_API_CONFIG: ApiConfig = {
-  baseUrl: 'http://localhost:8080/api',
+  baseUrl: 'https://chamado-gateway.onrender.com/api',
 };
 
 class ApiClient {
@@ -17,21 +17,30 @@ class ApiClient {
     return { ...this.config };
   }
 
-  public async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  public async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
     const url = `${this.config.baseUrl}${endpoint}`;
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(options.headers as Record<string, string>),
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+    // Timeout de 120 segundos para o plano gratuito do Render
+    const timeoutId = setTimeout(() => controller.abort(), 120000);
 
     try {
       const response = await fetch(url, {
         ...options,
         headers,
-        credentials: 'include', // Essencial: trafega o cookie HttpOnly tokenSuporteTi
+
+        // Essencial para o cookie HttpOnly tokenSuporteTi
+        credentials: 'include',
+
         signal: controller.signal,
       });
 
@@ -39,8 +48,10 @@ class ApiClient {
 
       if (!response.ok) {
         let mensagemErro = response.statusText;
+
         try {
           const jsonErro = await response.json();
+
           if (jsonErro && jsonErro.erro) {
             mensagemErro = jsonErro.erro;
           } else if (typeof jsonErro === 'string') {
@@ -53,6 +64,7 @@ class ApiClient {
 
         const erroCustomizado: any = new Error(mensagemErro);
         erroCustomizado.status = response.status;
+
         throw erroCustomizado;
       }
 
@@ -61,17 +73,24 @@ class ApiClient {
       }
 
       return (await response.json()) as T;
+
     } catch (error: any) {
       clearTimeout(timeoutId);
+
       if (error.name === 'AbortError') {
-        throw new Error('Tempo limite da requisição excedido (Timeout)');
+        throw new Error(
+          'Tempo limite da requisição excedido (Timeout)'
+        );
       }
+
       throw error;
     }
   }
 
   public get<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'GET' });
+    return this.request<T>(endpoint, {
+      method: 'GET',
+    });
   }
 
   public post<T>(endpoint: string, body: any): Promise<T> {
@@ -96,7 +115,9 @@ class ApiClient {
   }
 
   public delete<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+    return this.request<T>(endpoint, {
+      method: 'DELETE',
+    });
   }
 }
 

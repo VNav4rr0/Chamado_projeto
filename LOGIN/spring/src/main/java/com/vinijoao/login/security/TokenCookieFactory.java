@@ -18,10 +18,13 @@ public class TokenCookieFactory {
     }
 
     public String cookieHeader(String tokenValue) {
-        return cookieNome + "=" + tokenValue + "; HttpOnly; Path=/; SameSite=Lax; Max-Age=" + (expiracaoMinutos * 60);
+        return cookieNome + "=" + tokenValue
+                + "; HttpOnly; Secure; Path=/; SameSite=None; Max-Age="
+                + (expiracaoMinutos * 60);
     }
 
     public String cookieHeaderLogout() {
-        return cookieNome + "=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0";
+        return cookieNome
+                + "=; HttpOnly; Secure; Path=/; SameSite=None; Max-Age=0";
     }
 }
