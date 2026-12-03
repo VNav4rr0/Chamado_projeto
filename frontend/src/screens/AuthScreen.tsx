@@ -76,7 +76,7 @@ export const AuthScreen: React.FC = () => {
                 <MaterialCommunityIcons name="headset" size={28} color="#ffffff" />
               </LinearGradient>
               <Text variant="headlineSmall" style={[styles.title, { color: theme.colors.onSurface }]}>
-                Central de Chamados TI
+                Central de Suporte TI
               </Text>
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center' }}>
                 {modo === 'login'
